@@ -126,12 +126,40 @@ The owner of this repo does not own NextCloud; these files are intended to aid i
 
 ## Updating
 1. Stop containers
+```shell
+sudo docker stop $(sudo docker ps -a -q)    # stop all containers
+sudo docker rm $(sudo docker ps -a -q)    # remove all containers
+
+```
 2. prune images
-3. Change the values of the dockerTag (for nextcloud) and mariaTag as needed
+```shell
+sudo docker image prune -a -f    # remove all images
+
+```
+4. Change the values of the dockerTag (for nextcloud) and mariaTag as needed
    1. first update to latest minor version, then update to next major version, then next major version and so on until you're at desired
    2. recommend getting next version to update from admin Administration Settings page
+```shell
+export dockerTag=32.0.15-apache
+
+```
+```shell
+export mariaTag=11.8.3-noble   #no later than 11.8 was recommended in the Nextcloud UI for performance
+
+```
 5. redeploy (docker build and compose up)
-6. If issues occur, manually calling the upgrade command in the container may be necessary
+```shell
+export cloudDir="/media/CloudDrive/NextCloud"    #mounted drive dir
+cd ${cloudDir}/mygit/MSSE695-2022FAL8W2-Clone/nextcloud-js/dockerfile
+sudo docker build -t nextcloud-js . --build-arg dockerTag=$dockerTag
+
+```
+```shell
+cd ${cloudDir}/mygit/MSSE695-2022FAL8W2-Clone/nextcloud-js/
+sudo -E docker compose up    # add -d to ignore details, old command was "docker-compose"
+
+```
+7. If issues occur, manually calling the upgrade command in the container may be necessary
    1. sudo docker exec -it -u 33 {containerId} bash    #-u33 goes in as docker admin user www-data
    2. php occ upgrade
    3. (can also toggle maintenance mode, disable apps, and call other commands as needed from here)
